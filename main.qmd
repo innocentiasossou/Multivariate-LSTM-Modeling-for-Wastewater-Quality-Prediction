@@ -1,5 +1,7 @@
 ```{python}
-#| echo: false  # Does not display the code in the PDF output
+#| echo: true
+#| code-fold: true
+#| code-summary: "Show the code"  
 
 """ For more details on the steps and the code, refer to 
 the “scripts” folder, specifically the “main_notebook” notebook."""
@@ -36,7 +38,9 @@ debit_sec = SEC_flow_preprocessing()
 
 
 ```{python}
-#| echo: false
+#| echo: true
+#| code-fold: true
+#| code-summary: "Show the code" 
 
 # Construction of the training, validation, and test datasets
 
@@ -98,7 +102,9 @@ df_train_10j.index = pd.DatetimeIndex(df_train_10j.index.values, freq = df_train
 
 
 ```{python}
-#| echo: false
+#| echo: true
+#| code-fold: true
+#| code-summary: "Show the code" 
 
 
 # Data transformation
@@ -132,7 +138,9 @@ df_val_list = [df_val1, df_val2, df_val3, df_val4]
 
 
 ```{python}
-#| echo: false
+#| echo: true
+#| code-fold: true
+#| code-summary: "Show the code" 
 
 
 # LSTM Model
@@ -165,7 +173,9 @@ lstm_multi.load_weights("scripts/All_models/model_lstm.weights.h5")
 
 
 ```{python}
-#| echo: false
+#| echo: true
+#| code-fold: true
+#| code-summary: "Show the code" 
 
 # Reconstruction of the SARIMA models that had been saved
 
@@ -202,7 +212,7 @@ results_tss = load_sarima_params(df_train_10j["TSS SAV"],
 
 ![The wastewater treatment plants and the 5 outfalls arriving at Seine aval[^siaap].](Pictures/AXE2-F20_anglais_modifié.jpg){#fig-reseau-siaap width=100%}
 
-[^siaap]: Picture from SIAAP -- @innover_assainissement_2023
+[^siaap]: Picture from SIAAP [@innover_assainissement_2023]
 
 In this context, the use of high-frequency sensor data, combined with additional information such as precipitation measurements and data from other treatment plant, enables the development of predictive models capable of capturing the multivariate dependencies and temporal dynamics of the series. The objective is to predict wastewater quality (based on the variables pH, temperature, conductivity and total suspended solids (TSS)) at the inlet to the Seine aval (SAV) wastewater treatment plant over a 24-hour time horizon, taking into account historical data, data from the Seine centre (SEC) plant, and precipitation measurements at both treatment plants.
 
@@ -210,21 +220,61 @@ Before reaching the Seine aval pre-treatment plant, wastewater from the five out
 
 [^1]: Nephelometric Turbidity Unit
 
-The data collected from Seine aval show missing data and wide variations, with peaks that will be difficult to predict, and which can be assumed to be outliers. The Seine centre data show greater variations than the Seine aval data (the sampling frequency is three times higher there). The dataset also contains missing values. Therefore, it is necessary to validate these data before using them in modeling. This analysis was conducted by @innover_assainissement_2023 [see pp. 174–179]. Using the statistical properties of these series and expert assessments, the authors identified coherent value ranges for the various analyzed parameters.
+The data collected from Seine aval show missing data and wide variations, with peaks that will be difficult to predict, and which can be assumed to be outliers. The Seine centre data show greater variations than the Seine aval data (the sampling frequency is three times higher there). The dataset also contains missing values. Therefore, it is necessary to validate these data before using them in modeling. This analysis was conducted by @innover_assainissement_2023 [pp. 174–179]. Using the statistical properties of these series and expert assessments, the authors identified coherent value ranges for the various analyzed parameters.
 
 
 # Model configuration
 
-&nbsp;&nbsp;&nbsp; In general, for time series forecasting, when future values are predicted from past observations, several linear models can be used as a first approximation. The simplest approach consists in assuming that the future value is identical to the most recently observed value (persistence model), or in resorting to autoregressive models that exploit past values of the target variable. These approaches rely on the assumption of a linear relationship between past and future observations [@box1976analysis]. However, several studies have shown that real-world time series may exhibit nonlinear dynamics in addition to these classical linear structures. This is the case in @Gasparin2019DeepLF, where electrical load forecasting is addressed. In this context, neural network-based models have been introduced to capture such nonlinear relationships. Recurrent neural networks, and in particular Long Short-Term Memory (LSTM) architectures [@hochreiter1997long], are therefore particularly well suited for multivariate time series forecasting problems involving complex temporal dependencies.
+&nbsp;&nbsp;&nbsp; In general, for time series forecasting, when future values are predicted from past observations, several linear models can be used as a first approximation. The simplest approach consists in assuming that the future value is identical to the most recently observed value (persistence model), or in resorting to autoregressive models that exploit past values of the target variable. These approaches rely on the assumption of a linear relationship between past and future observations [@box1976analysis]. However, several studies have shown that real-world time series may exhibit nonlinear dynamics in addition to these classical linear structures. This is the case in @gasparin2022deep, where electrical load forecasting is addressed. In this context, neural network-based models have been introduced to capture such nonlinear relationships. Recurrent neural networks, and in particular Long Short-Term Memory (LSTM) architectures [@hochreiter1997long], are therefore particularly well suited for multivariate time series forecasting problems involving complex temporal dependencies.
 
 ## LSTM model and hyperparameter selection
 
-&nbsp;&nbsp;&nbsp; A multivariate LSTM configuration is used to model and forecast the four variables of interest, namely pH, temperature, conductivity, and TSS. Prior to model training, a Min–Max scaling transformation was applied to normalize the data within the interval $(-1,1)$ over the training and validation sets. Input–output sequences were then constructed using a sliding window approach. An input sequence length of ten days (corresponding to 960 time steps at a 15-minute sampling rate) was used to predict the next $h$ time steps ahead (e.g., $h = 96$ corresponds to a one-day forecasting horizon). Following the model specification, a key issue concerns the selection of its hyperparameters, including the optimization algorithm, the learning rate, the loss function used as the objective function, the number of LSTM layers, and the number of units per layer. As recommended by @geron2022hands, a faster variant of stochastic gradient descent such as Adam (Adaptive moment estimation, @kingma2015adam) is particularly suitable for large-scale neural networks. Recent studies in real-world applications have also adopted Adam [@song2024multi, @yaqoob2025predictive], and it is therefore used in this work. The model is trained using the Huber loss function, which is more robust to outliers than the mean squared error. 
+&nbsp;&nbsp;&nbsp; Long Short-Term Memory (LSTM) networks are an advanced type of recurrent neural network (RNN), introduced by @hochreiter1997long, specifically designed to address the problem of learning long-term dependencies in sequential data.
+
+A single RNN cell (@fig-rnn) contains an internal hidden state, denoted by $H$, which can be fed back into the network. In this architecture, the RNN processes input values $X$ and produces output values $Y$. The hidden state $H$ enables the transmission of information from one network node to the next, structured as sequences or vectors. This vector therefore contains information about both the current input and previous inputs. The vector is passed through the $\tanh$ activation function, and the resulting output becomes the new hidden state. The term $W$ indicates that each unit is associated with weight matrices (one for the input vector $X_t$, one for the hidden state $H_{t-1}$, and one for the output $Y_t$), whose values are determined during the training process and are typically estimated using an optimization technique such as stochastic gradient descent.
+
+![Architecture of recurrent neural networks[^lstm1].](Pictures/LSTM1.png){#fig-rnn width=60%}
+
+[^lstm1]: Picture from @lazzeri2020machine.
+
+An LSTM cell can be viewed as a variant of an RNN cell in which the internal state is decomposed into two vectors: the hidden state $H_t$ and the cell state $C_t$. The hidden state $H_t$ represents the short-term memory, while the cell state $C_t$ captures the long-term memory. The structure of an LSTM cell is illustrated in @fig-lstm-cell.
+
+![LSTM cell[^lstm2].](Pictures/LSTM2.png){#fig-lstm-cell width=30%}
+
+[^lstm2]: Picture from @lazzeri2020machine.
+
+In an LSTM cell, the long-term state $C_{t-1}$ propagates through the network from left to right. It first passes through the *forget gate*, which removes certain information, and then receives new information via an addition operation. The new information comes from the candidate vector $g_t$, which is filtered by the *input gate* $i_t$. The resulting long-term state $C_t$ contains a combination of the retained previous state and the selected new information. After this addition, $C_t$ is also passed through a $\tanh$ activation function and filtered by the *output gate* $o_t$ to produce the short-term state $H_t$, which is also the output of the cell $Y_t$ for the current time step [see @lazzeri2020machine].
+
+The new information originates from the current input vector $X_t$ and the previous short-term state $H_{t-1}$, which are fed into four fully connected layers: a main layer, which generates the candidate vector $g_t$, and three gate layers, namely the *forget gate* ($f_t$), the *input gate* ($i_t$) and the *output gate* ($o_t$). These gate layers use the sigmoid activation function, producing values between $0$ and $1$. When multiplied element-wise with the corresponding vectors, a value of $0$ closes the gate while a value of $1$ opens it. The following equations summarize the computation of the long-term state $C_t$, the short-term state $H_t$, and the output $Y_t$ at a single time step:
+
+$$
+\begin{aligned}
+i_t &= \sigma\left(W_{X_i}^T X_t + W_{H_i}^T H_{t-1} + b_i\right), \quad
+f_t = \sigma\left(W_{X_f}^T X_t + W_{H_f}^T H_{t-1} + b_f\right), \\
+o_t &= \sigma\left(W_{X_o}^T X_t + W_{H_o}^T H_{t-1} + b_o\right), \quad
+g_t = \tanh\left(W_{X_g}^T X_t + W_{H_g}^T H_{t-1} + b_g\right), \\
+C_t &= f_t \otimes C_{t-1} + i_t \otimes g_t, \quad
+Y_t = H_t = o_t \otimes \tanh(C_t),
+\end{aligned}
+$$ {#eq-lstm}
+
+where $\otimes$ denotes element-wise multiplication (also known as the Hadamard product), $\sigma(\cdot)$ is the sigmoid activation function, $W_{X_i}, W_{X_f}, W_{X_o}, W_{X_g}$ are the weight matrices connecting the input vector $X_t$ to the four layers, $W_{H_i}, W_{H_f}, W_{H_o}, W_{H_g}$ are the weight matrices connecting the previous short-term state $H_{t-1}$ to the four layers, and $b_i, b_f, b_o, b_g$ are the bias vectors for each layer.
+
+In this study, a multivariate LSTM configuration is used to model and forecast the four variables of interest, namely pH, temperature, conductivity, and TSS. Prior to model training, a Min–Max scaling transformation was applied to normalize the data within the interval $(-1,1)$ over the training and validation sets. Input–output sequences were then constructed using a sliding window approach. An input sequence length of ten days (corresponding to 960 time steps at a 15-minute sampling rate) was used to predict the next $h$ time steps ahead (e.g., $h = 96$ corresponds to a one-day forecasting horizon). Following the model specification, a key issue concerns the selection of its hyperparameters, including the optimization algorithm, the learning rate, the loss function used as the objective function, the number of LSTM layers, and the number of units per layer. As recommended by @geron2022hands, a faster variant of stochastic gradient descent such as Adam [Adaptive moment estimation, @kingma2015adam] is particularly suitable for large-scale neural networks. Recent studies in real-world applications have also adopted Adam [@song2024multi; @yaqoob2025predictive], and it is therefore used in this work. The model is trained using the Huber loss function, which is more robust to outliers than the mean squared error. 
 Finally, a Bayesian grid search procedure is employed to determine the optimal number of layers, the number of units per layer, and the learning rate. 
 
 In summary, the proposed LSTM architecture is characterized by:
 
-![LSTM architecture](Pictures/lstm_configuration.png){#fig-lstm width=100%}
+| | |
+|--:|:--|
+| Input: | **960 time steps and 12 features** |
+| Output: | **$h$ time steps** |
+| Layers: | **1 LSTM layer** |
+| Hidden dimension: | **256 units** |
+| Optimizer: | **Adam [@kingma2015adam]** |
+| Stopping: | **Early Stopping** |
+
+: LSTM architecture. {#tbl-lstm}
 
 
 ## Baseline models  {#sec-baseline-models}
@@ -237,7 +287,46 @@ $$
 $$
 For instance, when $h = 96$ (corresponding to a $24$-hour horizon), the model predicts the next day by reproducing exactly the values observed during the previous day.
 
-- Second, a univariate SARIMA model is fitted for each target variable. A ten-day training window is used for model estimation, from November 27, 2023 at 8:00 p.m. to December 07, 2023 at 7:45 p.m. Both graphical analysis and a periodogram-based test reveal a daily seasonality, leading to $s=96$. The remaining hyperparameters are selected following the methodology of @box1976analysis. 
+- Second, a univariate SARIMA model is fitted for each target variable.
+
+
+Essential notions on classical linear models are recalled below. Throughout, $\varepsilon_t \sim WN(0,\sigma^2)$ denotes a white noise (uncorrelated variables with zero mean and constant variance $\sigma^2$), and $B$ is the lag operator, defined by $BX_t = X_{t-1}$ (so that $B^kX_t = X_{t-k}$).
+
+An autoregressive process of order $p$, denoted AR($p$), is defined by
+
+$$
+X_t = \mu + \phi_1 X_{t-1} + \phi_2 X_{t-2} + \cdots + \phi_p X_{t-p} + \varepsilon_t,
+$$ {#eq-ar}
+
+where $\mu$ is a constant, $\phi_p \neq 0$ and $\varepsilon_t \sim WN(0,\sigma^2)$. Using the lag operator, @eq-ar can be rewritten as $\phi(B)X_t = \mu + \varepsilon_t$, where $\phi(z) = 1-\phi_1z-\cdots-\phi_pz^p$. The process is stationary and causal if all the roots of $\phi(z) = 0$ have an absolute value larger than one.
+
+A moving average process of order $q$, denoted MA($q$), is defined by
+
+$$
+X_t = \mu + \varepsilon_t + \theta_1\varepsilon_{t-1}+\cdots + \theta_q\varepsilon_{t-q},
+$$ {#eq-ma}
+
+where $\mu = \mathbb{E}(X_t)$, $\theta_q \neq 0$ and $\varepsilon_t \sim WN(0,\sigma^2)$. Equivalently, $X_t = \mu + \theta(B)\varepsilon_t$ with $\theta(z) = 1+\theta_1z+\cdots+\theta_qz^q$.
+
+The combination of both components gives an ARMA($p,q$) process. A stationary process $\{X_t\}$ is an ARMA($p,q$) process if, for every $t$,
+
+$$
+\phi(B)X_t = \mu + \theta(B)\varepsilon_t,
+$$ {#eq-arma}
+
+where $\mu$ is a constant, $\phi_p \neq 0$, $\theta_q \neq 0$, $\varepsilon_t \sim WN(0,\sigma^2)$, and the polynomials $\phi(z)$ and $\theta(z)$ have no common factors. The ARMA process is causal if $\phi(z) \neq 0$ for all $|z| \leq 1$. For more details, see @peter2016introduction.
+
+Since stationarity is rarely satisfied in practice, the following models are used. A process $\{X_t\}$ is an ARIMA($p,d,q$) process, where $d$ is a nonnegative integer, if $Y_t := (1-B)^d X_t$ is a causal ARMA($p,q$) process. Its extension to seasonal data, the SARIMA($p,d,q)-(P,D,Q$)$_s$ model with period $s$, is obtained, for $d$ and $D$ nonnegative integers, by requiring that $Y_t = (1-B)^d(1-B^s)^D X_t$ is a causal ARMA process given by
+
+$$
+\phi(B)\Phi(B^s)Y_t = \theta(B)\Theta(B^s)\varepsilon_t, \quad \varepsilon_t \sim WN(0,\sigma^2),
+$$ {#eq-sarima}
+
+where $\Phi(z) = 1-\Phi_1z-\cdots-\Phi_Pz^P$ and $\Theta(z) = 1+\Theta_1z+\cdots+\Theta_Qz^Q$.
+
+Here, $(1-B)^d$ removes a trend and $(1-B^s)^D$ removes a seasonality of period $s$, while $(p,q)$ and $(P,Q)$ are the orders of the non-seasonal and seasonal AR and MA parts.
+
+A ten-day training window is used for model estimation, from November 27, 2023 at 8:00 p.m. to December 07, 2023 at 7:45 p.m. Both graphical analysis and a periodogram-based test reveal a daily seasonality, leading to $s=96$. The remaining hyperparameters are selected following the methodology of @box1976analysis.
 
 @tbl-sarima summarizes the selected parameters for each variable. Further details on the model identification procedure are provided in [Appendix @sec-app-SARIMA-identification]. These models serve as linear and naive benchmarks against which the nonlinear LSTM model is evaluated.
 
@@ -253,7 +342,14 @@ For instance, when $h = 96$ (corresponding to a $24$-hour horizon), the model pr
 
 ## Training, validation, and test sets
 
-&nbsp;&nbsp;&nbsp; For LSTM training, one year of data from November 25, 2022, 07:00 a.m. to November 24, 2023, 06:45 a.m. was used. For validation, four months representing one month per season were selected: winter from November 24, 2023, 07:00 a.m. to December 23, 2023, 06:45 a.m.; spring from March 15, 2024, 12:00 a.m. to April 14, 2024, 11:45 p.m.; summer from July 1, 2024, 12:00 a.m. to July 31, 2024, 11:45 p.m; and fall from September 1, 2024, 12:00 a.m. to September 30, 2024, 11:45 p.m. Finally, for testing, one single day was used from December 07, 2023, 8:00 p.m. to December 08, 2023, 7:45 p.m. To compare the LSTM results on this test day, the SARIMA model was trained separately for each variable over a ten-day period immediately preceding the test set, from November 27, 2023, 08:00 a.m. to December 07, 2023, 07:45 p.m.
+- For LSTM training, one year of data from November 25, 2022, 07:00 a.m. to November 24, 2023, 06:45 a.m. was used.
+- For validation, four months representing one month per season were selected:
+  - winter from November 24, 2023, 07:00 a.m. to December 23, 2023, 06:45 a.m.;
+  - spring from March 15, 2024, 12:00 a.m. to April 14, 2024, 11:45 p.m.;
+  - summer from July 1, 2024, 12:00 a.m. to July 31, 2024, 11:45 p.m;
+  - and fall from September 1, 2024, 12:00 a.m. to September 30, 2024, 11:45 p.m.
+- Finally, for testing, one single day was used from December 07, 2023, 8:00 p.m. to December 08, 2023, 7:45 p.m.
+- To compare the LSTM results on this test day, the SARIMA model was trained separately for each variable over a ten-day period immediately preceding the test set, from November 27, 2023, 08:00 a.m. to December 07, 2023, 07:45 p.m.
 
 | Model | Dataset | Period | Number of observations |
 |:------|:--------|:-------|-----------------------:|
@@ -277,7 +373,9 @@ After training each model, predictions are generated for one day ($h = 96$). All
 
 
 ```{python}
-#| echo: false
+#| echo: true
+#| code-fold: true
+#| code-summary: "Show the code" 
 #| label: fig-predictions
 #| fig-cap: "One-day forecasting comparison between the LSTM model and the baseline models."
 
@@ -322,7 +420,7 @@ The results indicate that the LSTM model outperforms both the persistence and SA
 
 # Conclusion
 
-&nbsp;&nbsp;&nbsp; In this study, LSTM neural networks were applied to multivariate time series forecasting in wastewater treatment plants. The results show that LSTM models are able to capture both short-term dynamics and long-term dependencies in high-frequency environmental data. Moreover, the LSTM model demonstrates competitive performance compared to classical SARIMA and persistence approaches, while offering greater robustness and stability. In particular, once the hyperparameters are tuned, the LSTM model can be applied to different test periods without the need for re-estimation, provided that the general data structure remains consistent. Nevertheless, in periods characterized by weak variability or predominantly linear dynamics, the LSTM model may perform similarly or slightly worse than simpler linear models. This suggests that no single model is universally optimal across all regimes. Future work should therefore focus on developing more stable and adaptive modelling strategies in terms of hyperparameter sensitivity. In particular, encoder–decoder architectures such as the LSTM-Attention-LSTM model @wen2023time have demonstrated improved performance over standard LSTM networks by integrating attention mechanisms to better capture temporal dependencies.
+&nbsp;&nbsp;&nbsp; In this study, LSTM neural networks were applied to multivariate time series forecasting in wastewater treatment plants. The results show that LSTM models are able to capture both short-term dynamics and long-term dependencies in high-frequency environmental data. Moreover, the LSTM model demonstrates competitive performance compared to classical SARIMA and persistence approaches, while offering greater robustness and stability. In particular, once the hyperparameters are tuned, the LSTM model can be applied to different test periods without the need for re-estimation, provided that the general data structure remains consistent. Nevertheless, in periods characterized by weak variability or predominantly linear dynamics, the LSTM model may perform similarly or slightly worse than simpler linear models. This suggests that no single model is universally optimal across all regimes. Future work should therefore focus on developing more stable and adaptive modelling strategies in terms of hyperparameter sensitivity. In particular, encoder–decoder architectures such as the LSTM-Attention-LSTM model [@wen2023time] have demonstrated improved performance over standard LSTM networks by integrating attention mechanisms to better capture temporal dependencies.
 
 &nbsp;&nbsp;&nbsp; Beyond the Seine aval case study, the proposed workflow, from data preprocessing to 24-hour-ahead forecasting, can be applied to other wastewater treatment plants, provided that comparable data are available. In particular, this requires high-frequency measurements, a sufficiently long historical record, and multiple variables sampled at compatible frequencies. It is also desirable for the dataset to cover both dry periods and rainfall events, so that the model can learn the regime changes associated with these conditions. In this context, a multivariate LSTM model could be retrained using data from the new treatment plant. However, simple benchmark models, such as the persistence model or SARIMA, should first be evaluated before resorting to an LSTM model. Indeed, in the presence of strong seasonality, linear models may remain difficult to outperform when the series exhibit predominantly linear relationships and relatively stable dynamics. Conversely, the benefits of an LSTM model may be more pronounced in the presence of nonlinear relationships between variables, long-term temporal dependencies, or regime changes, for example between dry periods and rainfall events. Therefore, a practical implementation should begin by establishing simple benchmark models after data preprocessing. The temporal structure of the series should then be analyzed (ACF/PACF, seasonality and variability), and relevant explanatory variables should be identified before being incorporated into the model. Finally, the multivariate LSTM model could be retrained on the new data, and its performance gain relative to the benchmark models evaluated. However, the transferability of this approach to other wastewater treatment plants remains to be assessed.
 
@@ -333,7 +431,7 @@ The results indicate that the LSTM model outperforms both the persistence and SA
 # SARIMA hyperparameter identification {#sec-app-SARIMA-identification}
 
 
-It is well known that, if $d$ and $D$ are nonnegative integers, then the process $\{X_t\}$ is a SARIMA$(p, d, q) - (P, D, Q)_s$ process with period $s$ if the differenced series $Y_t = (1 - B)^d (1 - B^s)^D X_t$ follows a causal ARMA process given by  
+As mentioned above in [Section @sec-baseline-models], if $d$ and $D$ are nonnegative integers, then the process $\{X_t\}$ is a SARIMA$(p, d, q) - (P, D, Q)_s$ process with period $s$ if the differenced series $Y_t = (1 - B)^d (1 - B^s)^D X_t$ follows a causal ARMA process given by  
 $$\phi(B) \Phi(B^s) Y_t = \theta(B) \Theta(B^s) \varepsilon_t, \quad \{\varepsilon_t\} \sim WN(0, \sigma^2),$$
     
 where  
@@ -348,7 +446,9 @@ Based on the graphical analysis of each series (@fig-graph) and confirmed by the
 
 
 ```{python}
-#| echo: false
+#| echo: true
+#| code-fold: true
+#| code-summary: "Show the code" 
 #| label: fig-graph
 #| fig-cap: "Training dataset used for SARIMA training."
 
@@ -416,7 +516,9 @@ The next step is to determine the maximum value of the seasonal and non-seasonal
 
 
 ```{python}
-#| echo: false
+#| echo: true
+#| code-fold: true
+#| code-summary: "Show the code" 
 #| label: fig-acf-pacf
 #| fig-cap: "ACF and PACF plots used for identifying the parameters $p$, $q$, $P$, and $Q$."
 
@@ -491,7 +593,7 @@ plt.show()
 : Maximum values of $p$, $q$, $P$, and $Q$. {#tbl-maximum-param}
 
 
-The appropriate values for the parameters $p$ and $q$ are indicated by the first significant autocorrelations outside the lower and upper confidence limits of the ACF and PACF graphs, while those for $P$ and $Q$ are indicated by the significant autocorrelations at lags multiples of $s = 96$ of the ACF and PACF graphs. However, it should be noted that in practice $P$ and $Q$ are typically less than three @peter2016introduction. For another example based on total flow in South Australia, see @do2022wastewater.
+The appropriate values for the parameters $p$ and $q$ are indicated by the first significant autocorrelations outside the lower and upper confidence limits of the ACF and PACF graphs, while those for $P$ and $Q$ are indicated by the significant autocorrelations at lags multiples of $s = 96$ of the ACF and PACF graphs. However, it should be noted that in practice $P$ and $Q$ are typically less than three [@peter2016introduction]. For another example based on total flow in South Australia, see @do2022wastewater.
 
 With the possible values of $p$, $P$, $q$ and $Q$, several configurations of these parameters were combined for each of the five variables, corresponding to $54$ potential models for Conductivity SAV, $36$ potential models for pH SAV, $81$ potential models for Temperature SAV and $36$ potential models for TSS SAV. The parameter $p$ was restricted to values starting from $1$, unlike the other parameters, which vary from $0$, as the ACF and PACF plots indicate the presence of an autoregressive component in all series. To identify the optimal model, all possible combinations of parameters $(p, d, q) - (P, D, Q, s)$ were evaluated. The selection of the best model for each series was based on several criteria: the Akaike Information Criterion (AIC), the Bayesian Information Criterion (BIC), and the Hannan–Quinn Information Criterion (HQIC), which balance model fit and complexity; the log-likelihood, which measures the goodness of fit; the convergence of the estimation algorithm; and the statistical significance of the estimated coefficients, assessed through p-values. The selected models are reported in @tbl-sarima in @sec-baseline-models.
 
@@ -501,7 +603,9 @@ The Ljung-Box test indicated that residuals from models with better test data pr
 
 
 ```{python}
-#| echo: false
+#| echo: true
+#| code-fold: true
+#| code-summary: "Show the code" 
 #| label: fig-acf-pacf-residuals
 #| fig-cap: "Residuals ACF and PACF."
 
@@ -520,7 +624,9 @@ The residual histograms in @fig-densities further indicate departures from norma
 
 
 ```{python}
-#| echo: false
+#| echo: true
+#| code-fold: true
+#| code-summary: "Show the code" 
 #| label: fig-densities
 #| fig-cap: "SARIMA models residuals vs Normal distribution."
 
@@ -544,8 +650,8 @@ The authors would like to thank the Syndicat Interdépartemental pour l’Assain
 They also thank Jacques Printems for his support throughout this work.
 
 
-# AI Statement  {.unnumbered}
+# Use of generative AI  {.unnumbered}
 
-Generative AI tools were used during the preparation of this article to provide limited assistance with language and technical issues. These tools were mainly used to translate text from French to English and vice versa, improve grammar and wording, and help understand and correct errors in Python code and LaTeX documents. They were also occasionally used to generate small parts of code for specific tasks, which were reviewed and adapted by the authors. All scientific content, methodological choices, analyses, results, interpretations, and conclusions were developed and validated by the authors.
+Generative AI tools (large language models) were used during the preparation of this article to provide limited assistance with language and technical issues. These tools were mainly used to translate text from French to English and vice versa, improve grammar and wording, and help understand and correct errors in Python code, Quarto documents and LaTeX documents. They were also occasionally used to generate some Python functions for specific tasks, which were reviewed and adapted by the authors. All scientific content, methodological choices, analyses, results, interpretations, and conclusions were developed and validated by the authors.
 
 

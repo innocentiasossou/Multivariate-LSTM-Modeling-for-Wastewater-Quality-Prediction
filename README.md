@@ -28,6 +28,11 @@ upstream plant. The objective is to forecast wastewater quality over a
 neural network is implemented to capture complex temporal dependencies
 and nonlinear patterns in the data. The model is trained on one year of
 data and validated on four months of data (one per season), and is
-compared with a persistence model and SARIMA models. The evaluation
-shows an overall superiority of the LSTM model, particularly for
-variables exhibiting high levels of noise and nonlinearity.
+compared with a persistence model and SARIMA models. The evaluation,
+based on the mean absolute error (MAE) and the mean absolute percentage
+error (MAPE) for a 24-hour forecasting horizon, shows that the LSTM
+model generally achieves lower errors than the persistence model and the
+SARIMA models on the considered test day, particularly for variables
+exhibiting high levels of noise and nonlinearity. All results of this
+work can be reproduced with the code available in the public repository
+<https://github.com/innocentiasossou/Multivariate-LSTM-Modeling-for-Wastewater-Quality-Prediction>.
