@@ -1,8 +1,4 @@
 ```{python}
-#| echo: true
-#| code-fold: true
-#| code-summary: "Show the code"  
-
 """ For more details on the steps and the code, refer to 
 the “scripts” folder, specifically the “main_notebook” notebook."""
 
@@ -38,10 +34,6 @@ debit_sec = SEC_flow_preprocessing()
 
 
 ```{python}
-#| echo: true
-#| code-fold: true
-#| code-summary: "Show the code" 
-
 # Construction of the training, validation, and test datasets
 
 # Training set
@@ -102,11 +94,6 @@ df_train_10j.index = pd.DatetimeIndex(df_train_10j.index.values, freq = df_train
 
 
 ```{python}
-#| echo: true
-#| code-fold: true
-#| code-summary: "Show the code" 
-
-
 # Data transformation
 
 # a and b represent the endpoints of the interval to which the data will belong
@@ -138,11 +125,6 @@ df_val_list = [df_val1, df_val2, df_val3, df_val4]
 
 
 ```{python}
-#| echo: true
-#| code-fold: true
-#| code-summary: "Show the code" 
-
-
 # LSTM Model
 
 # Dataset for LSTM
@@ -173,10 +155,6 @@ lstm_multi.load_weights("scripts/All_models/model_lstm.weights.h5")
 
 
 ```{python}
-#| echo: true
-#| code-fold: true
-#| code-summary: "Show the code" 
-
 # Reconstruction of the SARIMA models that had been saved
 
 # Conductivity
@@ -207,7 +185,7 @@ results_tss = load_sarima_params(df_train_10j["TSS SAV"],
 
 Machine learning methods have been used to predict various water quality characteristics, both in natural environments and in wastewater treatment plants (WWTPs). For example, the prediction of Biochemical Oxygen Demand (BOD) and Chemical Oxygen Demand (COD) concentrations from physicochemical parameters was investigated by @sahu2023prediction, with different kernel functions being compared for support vector regression (SVR). Several machine learning models, including Extra Trees Regression, SVR and Decision Tree Regression, were compared by @asadollah2021river to estimate a global river water quality index. Furthermore, monthly streamflow forecasting for the Hunza River (Pakistan) was studied by @hussain2020machine using a dataset of 511 monthly observations, with only past streamflow values as inputs to MLP (Multilayer Perceptron), SVR and Random Forest (RF) models.
 
-In the context of WWTPs, a univariate SARIMA model was applied by @do2022wastewater to forecast the hourly inflow rate of the Murray Bridge plant (South Australia) over a 7-day horizon, based on 32 months of data. In addition, an RF model was applied by @zhou2019random to the daily prediction of the inflow rate at two WWTPs in Ontario (Canada), using daily meteorological and calendar variables. The comparison with MLP and ARIMA models showed that the RF model was competitive, although extreme values were captured less accurately than by the MLP. In another study, four regression models (Linear, Ridge, ElasticNet and Lasso) were compared by @wang2021influent to predict the daily values of influent flow rate, COD and NH$_3$-N at a Chinese WWTP (Gongxian, Sichuan) from daily data, with meteorological variables being included. MLP, LSTM, K-Nearest Neighbors (KNN) and RF models were compared by @zhou2022multi for hourly multi-step forecasting ($h=1$ to $h=48$) of the influent flow rate at three North American WWTPs, in univariate and multivariate configurations including temporal and meteorological variables; the LSTM was found to be the most robust over long horizons. The temporal resolution of the above models is mainly daily or hourly, whereas predictions at a sub-hourly resolution are required for the real-time operation of plants with data from high-frequency sensors. Moreover, the length of the prediction horizon is important: a horizon covering a full daily cycle, while preserving the trajectory, allows influent variations to be anticipated. The approach is based on a multivariate LSTM model applied to data describing wastewater quality at the inlet of the Seine aval (SIAAP) treatment plant. A 24-hour horizon with a 15-minute time step ($h=96$) is considered in this study. After presenting the context and the data, the configuration of the different models is detailed, followed by an analysis of the forecasting performance and a comparison of the approaches.
+In the context of WWTPs, a univariate SARIMA model was applied by @do2022wastewater to forecast the hourly inflow rate of the Murray Bridge plant (South Australia) over a 7-day horizon, based on 32 months of data. In addition, an RF model was applied by @zhou2019random to the daily prediction of the inflow rate at two WWTPs in Ontario (Canada), using daily meteorological and calendar variables. The comparison with MLP and ARIMA models showed that the RF model was competitive, although extreme values were captured less accurately than by the MLP. In another study, four regression models (Linear, Ridge, ElasticNet and Lasso) were compared by @wang2021influent to predict the daily values of influent flow rate, COD and NH$_3$-N at a Chinese WWTP (Gongxian, Sichuan) from daily data, with meteorological variables being included. MLP, LSTM, K-Nearest Neighbors (KNN) and RF models were compared by @zhou2022multi for hourly multi-step forecasting ($h=1$ to $h=48$) of the influent flow rate at three North American WWTPs, in univariate and multivariate configurations including temporal and meteorological variables; the LSTM was found to be the most robust over long horizons. The studies cited above mainly address the prediction of flow rate; when quality variables are considered, as in @wang2021influent (COD and NH$_3$-N), the data are daily and the plant has a capacity of 20,000 m$^3$/day. The temporal resolution of the above models is mainly daily or hourly, whereas predictions at a sub-hourly resolution are required for the real-time operation of plants with data from high-frequency sensors. Moreover, the length of the prediction horizon is important: a horizon covering a full daily cycle, while preserving the trajectory, allows influent variations to be anticipated. The approach is based on a multivariate LSTM model applied to data describing wastewater quality (pH, temperature, conductivity and total suspended solids, TSS) at the inlet of the Seine aval (SIAAP) treatment plant, whose treatment capacity is 1.5 million m$^3$/day, i.e. about 62,500 m$^3$ per hour @siaap2026. A 24-hour horizon with a 15-minute time step ($h=96$) is considered in this study. After presenting the context and the data, the configuration of the different models is detailed, followed by an analysis of the forecasting performance and a comparison of the approaches.
 
 
 # Case study and datasets
@@ -264,8 +242,8 @@ $$ {#eq-lstm}
 
 where $\otimes$ denotes element-wise multiplication (also known as the Hadamard product), $\sigma(\cdot)$ is the sigmoid activation function, $W_{X_i}, W_{X_f}, W_{X_o}, W_{X_g}$ are the weight matrices connecting the input vector $X_t$ to the four layers, $W_{H_i}, W_{H_f}, W_{H_o}, W_{H_g}$ are the weight matrices connecting the previous short-term state $H_{t-1}$ to the four layers, and $b_i, b_f, b_o, b_g$ are the bias vectors for each layer.
 
-In this study, a multivariate LSTM configuration is used to model and forecast the four variables of interest, namely pH, temperature, conductivity, and TSS. Prior to model training, a Min–Max scaling transformation was applied to normalize the data within the interval $(-1,1)$ over the training and validation sets. Input–output sequences were then constructed using a sliding window approach. An input sequence length of ten days (corresponding to 960 time steps at a 15-minute sampling rate) was used to predict the next $h$ time steps ahead (e.g., $h = 96$ corresponds to a one-day forecasting horizon). Following the model specification, a key issue concerns the selection of its hyperparameters, including the optimization algorithm, the learning rate, the loss function used as the objective function, the number of LSTM layers, and the number of units per layer. As recommended by @geron2022hands, a faster variant of stochastic gradient descent such as Adam [Adaptive moment estimation, @kingma2015adam] is particularly suitable for large-scale neural networks. Recent studies in real-world applications have also adopted Adam [@song2024multi; @yaqoob2025predictive], and it is therefore used in this work. The model is trained using the Huber loss function, which is more robust to outliers than the mean squared error. 
-Finally, a Bayesian grid search procedure is employed to determine the optimal number of layers, the number of units per layer, and the learning rate. 
+In this study, a multivariate LSTM configuration is used to model and forecast the four variables of interest, namely pH, temperature, conductivity, and TSS. Prior to model training, a Min–Max scaling transformation was applied to normalize the data within the interval $[-1,1]$ over the training and validation sets. Input–output sequences were then constructed using a sliding window approach. An input sequence length of ten days (corresponding to 960 time steps at a 15-minute sampling rate) was used to predict the next $h$ time steps ahead (e.g., $h = 96$ corresponds to a one-day forecasting horizon). Following the model specification, a key issue concerns the selection of its hyperparameters, including the optimization algorithm, the learning rate, the loss function used as the objective function, the number of LSTM layers, and the number of units per layer. As recommended by @geron2022hands, a faster variant of stochastic gradient descent such as Adam [Adaptive moment estimation, @kingma2015adam] is particularly suitable for large-scale neural networks. Recent studies in real-world applications have also adopted Adam [@song2024multi; @yaqoob2025predictive], and it is therefore used in this work. The model is trained using the Huber loss function, which is more robust to outliers than the mean squared error. 
+Finally, a Bayesian grid search (via Keras Tuner) procedure is employed to determine the optimal number of layers, the number of units per layer, and the learning rate. 
 
 In summary, the proposed LSTM architecture is characterized by:
 
@@ -348,7 +326,7 @@ A ten-day training window is used for model estimation, from November 27, 2023 a
 
 - For LSTM training, one year of data from November 25, 2022, 07:00 a.m. to November 24, 2023, 06:45 a.m. was used.
 - For validation, four months representing one month per season were selected:
-  - winter from November 24, 2023, 07:00 a.m. to December 23, 2023, 06:45 a.m.;
+  - winter from January 1, 2024, 12:00 a.m. to January 31, 2024, 11:45 p.m.;
   - spring from March 15, 2024, 12:00 a.m. to April 14, 2024, 11:45 p.m.;
   - summer from July 1, 2024, 12:00 a.m. to July 31, 2024, 11:45 p.m;
   - and fall from September 1, 2024, 12:00 a.m. to September 30, 2024, 11:45 p.m.
@@ -358,7 +336,7 @@ A ten-day training window is used for model estimation, from November 27, 2023 a
 | Model | Dataset | Period | Number of observations |
 |:------|:--------|:-------|-----------------------:|
 | LSTM | Training | Nov. 25, 2022 -- Nov. 24, 2023 | $34944$ |
-| | Validation | Seasonal months in 2023--2024 | $11616$ |
+| | Validation | Seasonal months in 2024 | $11616$ |
 | | Test | Dec. 07--08, 2023 | $96$ |
 | SARIMA | Training | Nov. 27, 2023 -- Dec. 7, 2023 | $960$ |
 | | Test | Dec. 07--08, 2023 | $96$ |
@@ -377,9 +355,6 @@ After training each model, predictions are generated for one day ($h = 96$). All
 
 
 ```{python}
-#| echo: true
-#| code-fold: true
-#| code-summary: "Show the code" 
 #| label: fig-predictions
 #| fig-cap: "One-day forecasting comparison between the LSTM model and the baseline models."
 
@@ -409,7 +384,6 @@ The performance measures for all variables are reported in @tbl-results.
 
 
 ```{python}
-#| echo: false
 
 table = create_quarto_table(all_errors)
 
@@ -450,9 +424,6 @@ Based on the graphical analysis of each series (@fig-graph) and confirmed by the
 
 
 ```{python}
-#| echo: true
-#| code-fold: true
-#| code-summary: "Show the code" 
 #| label: fig-graph
 #| fig-cap: "Training dataset used for SARIMA training."
 
@@ -520,9 +491,6 @@ The next step is to determine the maximum value of the seasonal and non-seasonal
 
 
 ```{python}
-#| echo: true
-#| code-fold: true
-#| code-summary: "Show the code" 
 #| label: fig-acf-pacf
 #| fig-cap: "ACF and PACF plots used for identifying the parameters $p$, $q$, $P$, and $Q$."
 
@@ -607,9 +575,6 @@ The Ljung-Box test indicated that residuals from models with better test data pr
 
 
 ```{python}
-#| echo: true
-#| code-fold: true
-#| code-summary: "Show the code" 
 #| label: fig-acf-pacf-residuals
 #| fig-cap: "Residuals ACF and PACF."
 
@@ -628,9 +593,6 @@ The residual histograms in @fig-densities further indicate departures from norma
 
 
 ```{python}
-#| echo: true
-#| code-fold: true
-#| code-summary: "Show the code" 
 #| label: fig-densities
 #| fig-cap: "SARIMA models residuals vs Normal distribution."
 

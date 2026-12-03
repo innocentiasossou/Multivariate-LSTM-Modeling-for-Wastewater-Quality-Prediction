@@ -36,7 +36,10 @@ citation:
   issn: "2824-7795"
   doi: "10.5072/computo.0000" # placeholder DOI (10.5072 is the official DOI test prefix), replace once assigned
 format:
-  computo-html: default
+  computo-html: #default
+    echo: true
+    code-fold: true
+    code-summary: "Show the code"
   computo-pdf: default           # default didn't display greek letters so it was changed by this
     #pdf-engine: pdflatex
     #fontfamily: libertinus

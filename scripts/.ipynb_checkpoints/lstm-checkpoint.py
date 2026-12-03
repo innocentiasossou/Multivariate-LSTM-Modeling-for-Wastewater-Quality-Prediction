@@ -375,9 +375,9 @@ def plot_compare_models_pdf_display(lstm_model, sarima_models, tests, cols, scal
 def create_quarto_table(results, horizon = 96):
 
     variables = [
+        "Conductivity SAV",
         "pH SAV",
         "Temperature SAV",
-        "Conductivity SAV",
         "TSS SAV"
     ]
 
@@ -443,9 +443,9 @@ def create_quarto_table(results, horizon = 96):
         )
 
     table = f"""
-: Forecasting performance (MAE and MAPE) of all models for a forecasting horizon of $h={horizon}$. The symbol * indicates the best performance (lowest error) and ** indicates the second best performance for each metric within each row. {{#tbl-results}}
+: Forecasting performance (MAE and MAPE) of all models for a forecasting horizon of $h={horizon}$. The symbol * indicates the best performance (lowest error) and ** indicates the second best performance for each metric within each column. {{#tbl-results}}
 
-| Model       | Metric     | pH SAV |Temperature SAV|Conductivity SAV| TSS SAV |
+| Model       | Metric     | Conductivity SAV |pH SAV|Temperature SAV| TSS SAV |
 |:------------|:-----------|:------:|:-------------:|:--------------:|:--------:|
 {chr(10).join(rows)}
 """
