@@ -428,6 +428,7 @@ Based on the graphical analysis of each series (@fig-graph) and confirmed by the
 ```{python}
 #| label: fig-graph
 #| fig-cap: "Training dataset used for SARIMA training."
+#| fig-pos: "H"
 
 
 fig, axes = plt.subplots(2, 2, figsize = (14, 10))
@@ -495,6 +496,7 @@ The next step is to determine the maximum value of the seasonal and non-seasonal
 ```{python}
 #| label: fig-acf-pacf
 #| fig-cap: "ACF and PACF plots used for identifying the parameters $p$, $q$, $P$, and $Q$."
+#| fig-pos: "H"
 
 
 col1 = df_train_10j.columns.drop(['pH SAV', 'TSS SAV', 'Total flow'])
@@ -579,6 +581,7 @@ The Ljung-Box test indicated that residuals from models with better test data pr
 ```{python}
 #| label: fig-acf-pacf-residuals
 #| fig-cap: "Residuals ACF and PACF."
+#| fig-pos: "H"
 
 fig, axes = plt.subplots(4, 3, figsize = (18, 20))
 
@@ -597,6 +600,7 @@ The residual histograms in @fig-densities further indicate departures from norma
 ```{python}
 #| label: fig-densities
 #| fig-cap: "SARIMA models residuals vs Normal distribution."
+#| fig-pos: "H"
 
 
 fig, axes = plt.subplots(2, 2, figsize = (12, 10))
@@ -622,4 +626,6 @@ They also thank Jacques Printems for his support throughout this work.
 
 Generative AI tools (ChatGPT, Claude, DeepSeek, all used in their free versions) were used during the preparation of this article to provide limited assistance with language and technical issues. These tools were mainly used to translate text from French to English and vice versa, improve grammar and wording, and help understand and correct errors in Python code, Quarto documents and LaTeX documents. They were also occasionally used to generate some Python functions for specific tasks, which were reviewed and adapted by the authors. All scientific content, methodological choices, analyses, results, interpretations, and conclusions were developed and validated by the authors.
 
+
+{{< pagebreak >}}
 

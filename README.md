@@ -39,3 +39,7 @@ selected because it exhibits a strong variation with respect to the
 previous day. All results of this work can be reproduced with the code
 available in the public repository
 <https://github.com/innocentiasossou/Multivariate-LSTM-Modeling-for-Wastewater-Quality-Prediction>.
+To the best of our knowledge, this is the first application of
+multivariate LSTM models to wastewater quality forecasting using
+high-frequency data over a 24-hour horizon (96 time steps of 15
+minutes).

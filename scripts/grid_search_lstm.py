@@ -32,8 +32,8 @@ df_train = X_construction(start = '2022-11-25 07:00:00',
                           df_pluvio = df_pluvio) # 1 year
 
 # Validation sets
-df_val1 = X_construction(start = '2023-11-24 07:00:00',
-                        end = '2023-12-23 06:45:00',
+df_val1 = X_construction(start = '2024-01-01 00:00:00',
+                        end = '2024-01-31 23:45:00',
                         df_sav = df_sav,
                         debit_sec = debit_sec,
                         df_sec = df_sec,
@@ -114,7 +114,7 @@ tuner_multi.search(
     validation_data = valid,
     batch_size = 128,
     callbacks = [
-        tf.keras.callbacks.EarlyStopping(patience = 3, restore_best_weights=True)
+        tf.keras.callbacks.EarlyStopping(patience = 10, restore_best_weights = True)
     ]
 )
 
