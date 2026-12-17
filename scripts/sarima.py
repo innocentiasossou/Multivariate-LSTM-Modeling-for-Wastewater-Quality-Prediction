@@ -255,8 +255,8 @@ def acf_pacf_resid_pdf_display(results_model, col, axes):
     smt.graphics.plot_pacf(results_model.resid, lags = lag1, ax = ts3_ax)
 
     ts1_ax.set_title(f'{col} - Residuals')
-    ts2_ax.set_title(f'ACF of residuals of {col}')
-    ts3_ax.set_title(f'PACF of residuals of {col}')
+    ts2_ax.set_title(f'Simple autocorrelogram of residuals of {col}')
+    ts3_ax.set_title(f'Partiel autocorrelogram of residuals of {col}')
 
     ts2_ax.set_ylim(-0.7, 1.1)
     ts3_ax.set_ylim(-0.7, 1.1)

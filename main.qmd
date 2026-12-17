@@ -194,7 +194,7 @@ The temporal resolution of the data used in the previously cited studies is main
 
 &nbsp;&nbsp;&nbsp; Efficient management of wastewater is a major challenge for large urban areas, both for environmental protection and for the optimization of treatment plant processes. In the Île-de-France region, SIAAP is responsible for the transport and treatment of wastewater, operating a network of approximately $400$ km (@fig-reseau-siaap) of collectors and several treatment plants, including the Seine aval plant (La Frette), one of the largest in Europe.
 
-![The wastewater treatment plants and the 5 outfalls arriving at Seine aval[^siaap].](Pictures/AXE2-F20_anglais_modifié.jpg){#fig-reseau-siaap width=100%}
+![The wastewater treatment plants and the 5 outfalls arriving at Seine aval[^siaap].](Pictures/AXE2-F20_anglais_modifié.jpg){#fig-reseau-siaap width=100% fig-pos="H"}
 
 [^siaap]: Picture from SIAAP [@innover_assainissement_2023]
 
@@ -204,7 +204,7 @@ Before reaching the Seine aval pre-treatment plant, wastewater from the five out
 
 [^1]: Nephelometric Turbidity Unit
 
-The data collected from Seine aval show missing data and wide variations, with peaks that will be difficult to predict, and which can be assumed to be outliers. The Seine centre data show greater variations than the Seine aval data (the sampling frequency is three times higher there). The dataset also contains missing values. Therefore, it is necessary to validate these data before using them in modeling. This analysis was conducted by @innover_assainissement_2023 [pp. 174–179]. Using the statistical properties of these series and expert assessments, the authors identified coherent value ranges for the various analyzed parameters.
+The data collected from Seine aval show missing data and wide variations, with peaks that will be difficult to predict, and which can be assumed to be outliers. The Seine centre data show greater variations than the Seine aval data (the sampling frequency is three times higher there). The dataset also contains missing values. Therefore, it is necessary to validate these data before using them in modeling. This analysis was conducted by @innover_assainissement_2023 [see p. 174-179]. Using the statistical properties of these series and expert assessments, the authors identified coherent value ranges for the various analyzed parameters.
 
 
 # Model configuration
@@ -217,13 +217,13 @@ The data collected from Seine aval show missing data and wide variations, with p
 
 A single RNN cell (@fig-rnn) contains an internal hidden state, denoted by $H$, which can be fed back into the network. In this architecture, the RNN processes input values $X$ and produces output values $Y$. The hidden state $H$ enables the transmission of information from one network node to the next, structured as sequences or vectors. This vector therefore contains information about both the current input and previous inputs. The vector is passed through the $\tanh$ activation function, and the resulting output becomes the new hidden state. The term $W$ indicates that each unit is associated with weight matrices (one for the input vector $X_t$, one for the hidden state $H_{t-1}$, and one for the output $Y_t$), whose values are determined during the training process and are typically estimated using an optimization technique such as stochastic gradient descent.
 
-![Architecture of recurrent neural networks[^lstm1].](Pictures/LSTM1.png){#fig-rnn width=60%}
+![Architecture of recurrent neural networks[^lstm1].](Pictures/LSTM1.png){#fig-rnn width=60% fig-pos="H"}
 
 [^lstm1]: Picture from @lazzeri2020machine.
 
 An LSTM cell can be viewed as a variant of an RNN cell in which the internal state is decomposed into two vectors: the hidden state $H_t$ and the cell state $C_t$. The hidden state $H_t$ represents the short-term memory, while the cell state $C_t$ captures the long-term memory. The structure of an LSTM cell is illustrated in @fig-lstm-cell.
 
-![LSTM cell[^lstm2].](Pictures/LSTM2.png){#fig-lstm-cell width=30%}
+![LSTM cell[^lstm2].](Pictures/LSTM2.png){#fig-lstm-cell width=30% fig-pos="H"}
 
 [^lstm2]: Picture from @lazzeri2020machine.
 
@@ -571,7 +571,7 @@ plt.show()
 
 The appropriate values for the parameters $p$ and $q$ are indicated by the first significant autocorrelations outside the lower and upper confidence limits of the ACF and PACF graphs, while those for $P$ and $Q$ are indicated by the significant autocorrelations at lags multiples of $s = 96$ of the ACF and PACF graphs. However, it should be noted that in practice $P$ and $Q$ are typically less than three [@peter2016introduction]. For another example based on total flow in South Australia, see @do2022wastewater.
 
-With the possible values of $p$, $P$, $q$ and $Q$, several configurations of these parameters were combined for each of the five variables, corresponding to $54$ potential models for Conductivity SAV, $36$ potential models for pH SAV, $81$ potential models for Temperature SAV and $36$ potential models for TSS SAV. The parameter $p$ was restricted to values starting from $1$, unlike the other parameters, which vary from $0$, as the ACF and PACF plots indicate the presence of an autoregressive component in all series. To identify the optimal model, all possible combinations of parameters $(p, d, q) - (P, D, Q, s)$ were evaluated. The selection of the best model for each series was based on several criteria: the Akaike Information Criterion (AIC), the Bayesian Information Criterion (BIC), and the Hannan–Quinn Information Criterion (HQIC), which balance model fit and complexity; the log-likelihood, which measures the goodness of fit; the convergence of the estimation algorithm; and the statistical significance of the estimated coefficients, assessed through p-values. The selected models are reported in @tbl-sarima in @sec-baseline-models.
+With the possible values of $p$, $P$, $q$ and $Q$, several configurations of these parameters were combined for each of the four variables, corresponding to $54$ potential models for Conductivity SAV, $36$ potential models for pH SAV, $81$ potential models for Temperature SAV and $36$ potential models for TSS SAV. The parameter $p$ was restricted to values starting from $1$, unlike the other parameters, which vary from $0$, as the ACF and PACF plots indicate the presence of an autoregressive component in all series. To identify the optimal model, all possible combinations of parameters $(p, d, q) - (P, D, Q, s)$ were evaluated. The selection of the best model for each series was based on several criteria: the Akaike Information Criterion (AIC), the Bayesian Information Criterion (BIC), and the Hannan–Quinn Information Criterion (HQIC), which balance model fit and complexity; the log-likelihood, which measures the goodness of fit; the convergence of the estimation algorithm; and the statistical significance of the estimated coefficients, assessed through p-values. The selected models are reported in @tbl-sarima in @sec-baseline-models.
 
 ## Models diagnostic
 
